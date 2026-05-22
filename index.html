@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DUTYCALL: WEB OPS | Modern 3D WebGL FPS</title>
+  <meta name="description" content="A high-fidelity, premium 3D First-Person Shooter (FPS) game in the browser inspired by Call of Duty, built with Three.js and custom synthesized Web Audio.">
+  
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS -->
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <!-- Main 3D Canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Damage Screen Flash (Blood vignette) -->
+  <div id="damage-overlay"></div>
+  
+  <!-- Nuke Countdown Screen flash -->
+  <div id="nuke-overlay"></div>
+
+  <!-- Main UI Wrapper -->
+  <div id="ui-container">
+    
+    <!-- 1. LOADING SCREEN -->
+    <div id="loading-screen" class="screen active">
+      <div class="loader-content">
+        <h1 class="glitch-text" data-text="DUTYCALL">DUTYCALL</h1>
+        <h2 class="sub-logo">WEB OPS</h2>
+        <div class="loader-bar-container">
+          <div class="loader-bar"></div>
+        </div>
+        <p class="loader-status">BOOTING TACTICAL SYSTEMS...</p>
+      </div>
+    </div>
+
+    <!-- 2. LOBBY MENU -->
+    <div id="lobby-menu" class="screen">
+      <div class="lobby-header">
+        <div class="logo-area">
+          <h1 class="logo-title">DUTYCALL</h1>
+          <span class="logo-tag">WEB OPS // ALPHA v1.0</span>
+        </div>
+        <div class="server-status">
+          <span class="status-indicator online"></span>
+          <span class="status-text">TACTICAL SERVER CONNECTED</span>
+        </div>
+      </div>
+
+      <div class="lobby-main">
+        <!-- Sidebar Navigation -->
+        <div class="lobby-sidebar glass-panel">
+          <button class="nav-btn active" data-tab="play">DEPLOY ZONE</button>
+          <button class="nav-btn" data-tab="loadout">WEAPONS LOCKER</button>
+          <button class="nav-btn" data-tab="leaderboard">LEADERBOARD</button>
+          <button class="nav-btn" data-tab="settings">OPERATIONS SETTINGS</button>
+          <div class="sidebar-footer">
+            <p>DESIGNED BY ANTIGRAVITY</p>
+            <p>PRESS ESC TO UNLOCK MOUSE</p>
+          </div>
+        </div>
+
+        <!-- Tab Contents -->
+        <div class="lobby-content">
+          
+          <!-- PLAY TAB -->
+          <div id="tab-play" class="tab-pane active">
+            <div class="welcome-card glass-panel">
+              <h3>OPERATIONAL MISSION</h3>
+              <p>Hostile defense drones have breached Outpost Sector-7. Deploy, eliminate target bots, collect tactical supply boxes, and secure the perimeter.</p>
+              <div class="selected-loadout-preview">
+                <span class="preview-label">ACTIVE LOADOUT:</span>
+                <span id="selected-weapon-name" class="preview-value">M4 CARBINE (ASSAULT)</span>
+              </div>
+              <button id="btn-deploy" class="btn-primary pulse-effect">DEPLOY NOW</button>
+            </div>
+            
+            <div class="controls-guide glass-panel">
+              <h4>TACTICAL CONTROLS</h4>
+              <div class="controls-grid">
+                <div class="control-item"><span>W, A, S, D</span><span>Movement</span></div>
+                <div class="control-item"><span>MOUSE</span><span>Aim Weapon</span></div>
+                <div class="control-item"><span>LEFT CLICK</span><span>Fire Weapon</span></div>
+                <div class="control-item"><span>RIGHT CLICK (HOLD)</span><span>Aim Down Sights (ADS)</span></div>
+                <div class="control-item"><span>L-SHIFT</span><span>Sprint</span></div>
+                <div class="control-item"><span>SPACEBAR</span><span>Jump</span></div>
+                <div class="control-item"><span>R</span><span>Reload Weapon</span></div>
+                <div class="control-item"><span>1, 2, 3, 4</span><span>Scorestreaks</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LOADOUT TAB -->
+          <div id="tab-loadout" class="tab-pane">
+            <div class="loadout-header">
+              <h3>WEAPONS LOCKER</h3>
+              <p>Select your starting weapon archetype. Customize combat parameters.</p>
+            </div>
+            <div class="weapons-grid">
+              
+              <!-- M4 Assault -->
+              <div class="weapon-card glass-panel selected" data-weapon="assault">
+                <div class="card-glow"></div>
+                <div class="weapon-icon">
+                  <svg viewBox="0 0 100 30" width="100%" height="auto">
+                    <path d="M5,15 L70,15 L70,18 L85,18 L88,14 L95,14 L95,12 L85,12 L80,7 L60,7 L55,11 L40,11 L35,5 L15,5 Z" fill="#00ffff" opacity="0.8"/>
+                    <rect x="25" y="15" width="8" height="12" fill="#00ffff" opacity="0.6"/>
+                    <rect x="45" y="15" width="5" height="10" fill="#00ffff" opacity="0.6"/>
+                  </svg>
+                </div>
+                <h4>M4 CARBINE</h4>
+                <span class="weapon-class">ASSAULT RIFLE</span>
+                <p>Fully automatic. High reliability, modular stability, and balanced combat performance.</p>
+                <div class="weapon-stats">
+                  <div class="stat-row"><span>FIRE RATE</span><div class="stat-bar"><div class="fill" style="width: 70%"></div></div></div>
+                  <div class="stat-row"><span>DAMAGE</span><div class="stat-bar"><div class="fill" style="width: 60%"></div></div></div>
+                  <div class="stat-row"><span>RECOIL CONTROL</span><div class="stat-bar"><div class="fill" style="width: 65%"></div></div></div>
+                </div>
+              </div>
+
+              <!-- MP5 SMG -->
+              <div class="weapon-card glass-panel" data-weapon="smg">
+                <div class="card-glow"></div>
+                <div class="weapon-icon">
+                  <svg viewBox="0 0 100 30" width="100%" height="auto">
+                    <path d="M15,13 L65,13 L65,16 L78,16 L80,12 L90,12 L88,9 L60,9 L55,12 L35,12 L30,6 L15,6 Z" fill="#ff9900" opacity="0.8"/>
+                    <rect x="28" y="13" width="6" height="10" fill="#ff9900" opacity="0.6"/>
+                    <rect x="42" y="13" width="4" height="8" fill="#ff9900" opacity="0.6"/>
+                  </svg>
+                </div>
+                <h4>MP5 SPECTRE</h4>
+                <span class="weapon-class">SUBMACHINE GUN</span>
+                <p>Extreme rate of fire. Incredible close-quarters spray. Lightweight for high mobility.</p>
+                <div class="weapon-stats">
+                  <div class="stat-row"><span>FIRE RATE</span><div class="stat-bar"><div class="fill" style="width: 95%"></div></div></div>
+                  <div class="stat-row"><span>DAMAGE</span><div class="stat-bar"><div class="fill" style="width: 40%"></div></div></div>
+                  <div class="stat-row"><span>RECOIL CONTROL</span><div class="stat-bar"><div class="fill" style="width: 45%"></div></div></div>
+                </div>
+              </div>
+
+              <!-- Intervention Sniper -->
+              <div class="weapon-card glass-panel" data-weapon="sniper">
+                <div class="card-glow"></div>
+                <div class="weapon-icon">
+                  <svg viewBox="0 0 120 30" width="100%" height="auto">
+                    <path d="M5,15 L85,15 L85,16 L115,16 L115,14 L85,14 L75,7 L45,7 L40,11 L25,11 L10,5 Z" fill="#ff0055" opacity="0.8"/>
+                    <circle cx="50" cy="5" r="4" fill="none" stroke="#ff0055" stroke-width="1.5" opacity="0.8"/>
+                    <rect x="48" y="9" width="4" height="6" fill="#ff0055" opacity="0.8"/>
+                    <rect x="20" y="15" width="6" height="14" fill="#ff0055" opacity="0.6"/>
+                  </svg>
+                </div>
+                <h4>APEX .50 CAL</h4>
+                <span class="weapon-class">SNIPER RIFLE</span>
+                <p>Bolt-action heavy rifle. One-shot kill target capability. Features magnifying sniper scope.</p>
+                <div class="weapon-stats">
+                  <div class="stat-row"><span>FIRE RATE</span><div class="stat-bar"><div class="fill" style="width: 15%"></div></div></div>
+                  <div class="stat-row"><span>DAMAGE</span><div class="stat-bar"><div class="fill" style="width: 100%"></div></div></div>
+                  <div class="stat-row"><span>RECOIL CONTROL</span><div class="stat-bar"><div class="fill" style="width: 30%"></div></div></div>
+                </div>
+              </div>
+
+              <!-- Phaser Laser -->
+              <div class="weapon-card glass-panel" data-weapon="laser">
+                <div class="card-glow"></div>
+                <div class="weapon-icon">
+                  <svg viewBox="0 0 100 30" width="100%" height="auto">
+                    <path d="M10,12 L75,12 L82,15 L95,15 L95,11 L80,11 L70,5 L50,5 L42,10 L20,10 Z" fill="#00ff55" opacity="0.8"/>
+                    <rect x="25" y="12" width="12" height="6" fill="#00ff55" opacity="0.6"/>
+                    <line x1="75" y1="13.5" x2="95" y2="13.5" stroke="#00ff55" stroke-width="2" stroke-dasharray="2 1"/>
+                  </svg>
+                </div>
+                <h4>PHASER X-1</h4>
+                <span class="weapon-class">DIRECT ENERGY LASER</span>
+                <p>Continuous plasma ray beam. Perfect accuracy. Melts armor but prone to thermal overheating.</p>
+                <div class="weapon-stats">
+                  <div class="stat-row"><span>FIRE RATE</span><div class="stat-bar"><div class="fill" style="width: 100%"></div></div></div>
+                  <div class="stat-row"><span>DAMAGE</span><div class="stat-bar"><div class="fill" style="width: 50%"></div></div></div>
+                  <div class="stat-row"><span>THERMAL CAP</span><div class="stat-bar"><div class="fill" style="width: 70%"></div></div></div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- LEADERBOARD TAB -->
+          <div id="tab-leaderboard" class="tab-pane">
+            <div class="leaderboard-container glass-panel">
+              <h3>COMMAND HIGH SCORES</h3>
+              <p>Top operational training runs registered locally.</p>
+              <table id="scores-table">
+                <thead>
+                  <tr>
+                    <th>RANK</th>
+                    <th>OPERATOR</th>
+                    <th>DRONES DESTROYED</th>
+                    <th>SCORE</th>
+                    <th>ACCURACY</th>
+                    <th>DATE</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                  <!-- Generated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- SETTINGS TAB -->
+          <div id="tab-settings" class="tab-pane">
+            <div class="settings-grid">
+              <!-- Gameplay Settings -->
+              <div class="settings-card glass-panel">
+                <h3>AIM & INPUT</h3>
+                <div class="control-group">
+                  <label for="slider-sensitivity">MOUSE SENSITIVITY</label>
+                  <div class="slider-container">
+                    <input type="range" id="slider-sensitivity" min="0.1" max="5.0" step="0.05" value="1.5">
+                    <span id="val-sensitivity">1.50</span>
+                  </div>
+                  <p class="setting-desc">Adjust camera looking speed when aiming in first person.</p>
+                </div>
+                <div class="control-group">
+                  <label for="toggle-invert-y">INVERT Y-AXIS</label>
+                  <label class="switch">
+                    <input type="checkbox" id="toggle-invert-y">
+                    <span class="slider round"></span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Audio Settings -->
+              <div class="settings-card glass-panel">
+                <h3>AUDIO ENGINE</h3>
+                <div class="control-group">
+                  <label for="slider-volume">MASTER VOLUME</label>
+                  <div class="slider-container">
+                    <input type="range" id="slider-volume" min="0" max="100" step="1" value="75">
+                    <span id="val-volume">75%</span>
+                  </div>
+                  <p class="setting-desc">Sets the volume of the Web Audio procedural synthesizer.</p>
+                </div>
+                <div class="control-group">
+                  <label for="toggle-synth-music">PULSING SYNTH MUSIC</label>
+                  <label class="switch">
+                    <input type="checkbox" id="toggle-synth-music" checked>
+                    <span class="slider round"></span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Video / Graphics Settings -->
+              <div class="settings-card glass-panel">
+                <h3>VISUALS</h3>
+                <div class="control-group">
+                  <label for="select-graphics">RENDER PROFILE</label>
+                  <select id="select-graphics" class="dropdown">
+                    <option value="ultra">ULTRA (SHADOWS + BLOOM)</option>
+                    <option value="high" selected>HIGH (SHADOWS)</option>
+                    <option value="medium">MEDIUM (NO SHADOWS)</option>
+                    <option value="low">LOW (FLAT SHADING)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. IN-GAME HUD -->
+    <div id="game-hud">
+      <!-- Top Bar: Scores & Wave -->
+      <div id="hud-top">
+        <div class="hud-group wave-counter glass-panel">
+          <span class="label">WAVE</span>
+          <span id="hud-wave" class="value text-glow-orange">1</span>
+        </div>
+        
+        <div class="hud-group match-score glass-panel">
+          <span class="label">SCORE</span>
+          <span id="hud-score" class="value text-glow-cyan">000000</span>
+        </div>
+
+        <div class="hud-group timer glass-panel">
+          <span class="label">TIME</span>
+          <span id="hud-timer" class="value">03:00</span>
+        </div>
+      </div>
+
+      <!-- Top Right: Killfeed -->
+      <div id="hud-killfeed"></div>
+
+      <!-- Left Bar: Minimap & Compass -->
+      <div id="hud-left">
+        <div class="minimap-container glass-panel">
+          <canvas id="minimap-canvas" width="150" height="150"></canvas>
+          <div class="minimap-compass">N</div>
+        </div>
+        <div class="killstreak-container">
+          <!-- 3 Kills UAV -->
+          <div class="killstreak-slot locked" id="streak-uav" data-streak="3">
+            <span class="streak-num">3</span>
+            <div class="streak-details">
+              <span class="streak-name">UAV STATUS</span>
+              <span class="streak-status">LOCKED</span>
+            </div>
+          </div>
+          <!-- 5 Kills Airstrike -->
+          <div class="killstreak-slot locked" id="streak-airstrike" data-streak="5">
+            <span class="streak-num">5</span>
+            <div class="streak-details">
+              <span class="streak-name">PRECISION AIRSTRIKE</span>
+              <span class="streak-status">LOCKED</span>
+            </div>
+          </div>
+          <!-- 10 Kills Nuke -->
+          <div class="killstreak-slot locked" id="streak-nuke" data-streak="10">
+            <span class="streak-num">10</span>
+            <div class="streak-details">
+              <span class="streak-name">TACTICAL NUKE</span>
+              <span class="streak-status">LOCKED</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Left: Health & Status -->
+      <div id="hud-bottom-left" class="glass-panel">
+        <div class="hud-row player-identity">
+          <span class="operator-name">OPERATOR_1</span>
+          <span class="operator-rank">RANK S-4</span>
+        </div>
+        
+        <!-- Shield Bar -->
+        <div class="hud-bar-container shield-container">
+          <div class="hud-bar-label">
+            <span>ARMOR SHIELD</span>
+            <span id="hud-shield-val">100</span>
+          </div>
+          <div class="hud-bar-track">
+            <div id="hud-shield-fill" class="hud-bar-fill shield"></div>
+          </div>
+        </div>
+
+        <!-- Health Bar -->
+        <div class="hud-bar-container health-container">
+          <div class="hud-bar-label">
+            <span>BIO CORE VITALITY</span>
+            <span id="hud-health-val">100</span>
+          </div>
+          <div class="hud-bar-track animate-alert">
+            <div id="hud-health-fill" class="hud-bar-fill health"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Crosshair -->
+      <div id="hud-crosshair">
+        <div class="crosshair-dot"></div>
+        <div class="crosshair-line top"></div>
+        <div class="crosshair-line right"></div>
+        <div class="crosshair-line bottom"></div>
+        <div class="crosshair-line left"></div>
+        <div class="hitmarker-x">
+          <div class="hit-leg tl"></div>
+          <div class="hit-leg tr"></div>
+          <div class="hit-leg bl"></div>
+          <div class="hit-leg br"></div>
+        </div>
+      </div>
+
+      <!-- Sniper Scope overlay (hidden by default) -->
+      <div id="sniper-scope-overlay">
+        <div class="scope-lens">
+          <div class="scope-crosshairs"></div>
+          <div class="scope-ticks"></div>
+          <div class="scope-blur"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Right: Weapon & Ammo -->
+      <div id="hud-bottom-right" class="glass-panel">
+        <div class="weapon-hud-details">
+          <div id="hud-weapon-name" class="weapon-name">M4 CARBINE</div>
+          <div id="hud-weapon-type" class="weapon-type">ASSAULT RIFLE</div>
+        </div>
+        
+        <!-- Ammo / Heat Display -->
+        <div class="ammo-hud-section">
+          <!-- Standard Ammo -->
+          <div id="ammo-numeric-display" class="ammo-numbers">
+            <span id="hud-ammo-clip">30</span>
+            <span class="ammo-slash">/</span>
+            <span id="hud-ammo-reserve" class="reserve">120</span>
+          </div>
+          <!-- Laser Heat Bar (hidden by default) -->
+          <div id="laser-heat-display" class="laser-heat-bar hidden">
+            <span>OVERHEAT</span>
+            <div class="heat-track">
+              <div id="hud-heat-fill" class="heat-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Top Center Announcer Banner -->
+      <div id="announcer-banner" class="hud-banner hidden">
+        <span class="banner-glow-line"></span>
+        <span id="announcer-title">DOUBLE KILL!</span>
+        <span class="banner-glow-line"></span>
+      </div>
+    </div>
+
+    <!-- 4. PAUSE / IN-GAME SETTINGS MENU -->
+    <div id="pause-menu" class="screen">
+      <div class="pause-card glass-panel">
+        <h2 class="text-glow-orange">TACTICAL PAUSE</h2>
+        <p>OPERATION SUSPENDED. SELECT OPTION.</p>
+        
+        <button id="btn-resume" class="btn-primary">RESUME OPERATION</button>
+        <button id="btn-change-loadout" class="btn-secondary">RE-ARM LOADOUT</button>
+        <button id="btn-quit" class="btn-quit">QUIT TO LOBBY</button>
+        
+        <!-- Quick Volume & Sens -->
+        <div class="quick-settings">
+          <div class="quick-setting-row">
+            <label>AIM SENSITIVITY</label>
+            <input type="range" id="quick-sensitivity" min="0.1" max="5.0" step="0.05" value="1.5">
+          </div>
+          <div class="quick-setting-row">
+            <label>MASTER VOLUME</label>
+            <input type="range" id="quick-volume" min="0" max="100" step="1" value="75">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. NUKE COUNTDOWN OVERLAY -->
+    <div id="nuke-countdown-panel" class="hidden">
+      <div class="nuke-panel-content">
+        <div class="nuke-warning-symbol">☣</div>
+        <h2 class="nuke-alert-title">TACTICAL NUKE READY</h2>
+        <div id="nuke-timer-number">10.00</div>
+        <p class="nuke-alert-subtitle">CRITICAL VOLTAGE IMPACT INCOMING</p>
+      </div>
+    </div>
+
+    <!-- 6. DEFEAT / GAME OVER SCREEN -->
+    <div id="defeat-screen" class="screen">
+      <div class="defeat-card glass-panel">
+        <h1 class="text-glow-red font-orbitron">MISSION FAILED</h1>
+        <p>YOUR BIO VITALS WERE COMPLETELY TERMINATED.</p>
+        
+        <div class="stats-summary">
+          <div class="summary-item"><span>FINAL WAVE</span><span id="summary-wave-defeat">3</span></div>
+          <div class="summary-item"><span>DRONES CRUSHED</span><span id="summary-kills-defeat">12</span></div>
+          <div class="summary-item"><span>FINAL SCORE</span><span id="summary-score-defeat">25,400</span></div>
+        </div>
+
+        <div class="operators-name-input-group">
+          <label for="operator-initials-defeat">REGISTER OPERATOR SIGNATURE:</label>
+          <input type="text" id="operator-initials-defeat" maxlength="4" value="OP-1" class="text-input">
+        </div>
+
+        <button id="btn-restart-defeat" class="btn-primary">DEPLOY AGAIN</button>
+        <button id="btn-lobby-defeat" class="btn-secondary">RETURN TO LOBBY</button>
+      </div>
+    </div>
+
+    <!-- 7. VICTORY SCREEN -->
+    <div id="victory-screen" class="screen">
+      <div class="victory-card glass-panel">
+        <div class="nuke-victory-flare"></div>
+        <h1 class="text-glow-orange font-orbitron">VICTORY SECURED</h1>
+        <p>TACTICAL NUKE SUCCESSFUL. AREA SANITIZED.</p>
+        
+        <div class="stats-summary">
+          <div class="summary-item"><span>FINAL WAVE</span><span id="summary-wave-victory">8</span></div>
+          <div class="summary-item"><span>DRONES CRUSHED</span><span id="summary-kills-victory">42</span></div>
+          <div class="summary-item"><span>FINAL SCORE</span><span id="summary-score-victory">145,200</span></div>
+        </div>
+
+        <div class="operators-name-input-group">
+          <label for="operator-initials-victory">REGISTER OPERATOR SIGNATURE:</label>
+          <input type="text" id="operator-initials-victory" maxlength="4" value="OP-1" class="text-input">
+        </div>
+
+        <button id="btn-restart-victory" class="btn-primary">DEPLOY AGAIN</button>
+        <button id="btn-lobby-victory" class="btn-secondary">RETURN TO LOBBY</button>
+      </div>
+    </div>
+
+    <!-- Click Lock Play Prompter -->
+    <div id="click-lock-prompt" class="hidden">
+      <div class="lock-prompt-content">
+        <h3>AIMING MODE UNLOCKED</h3>
+        <p>CLICK TO ACQUIRE RETICLE LOCK & RESUME COMBAT</p>
+        <div class="reticle-lock-graphic"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Javascript scripts modules -->
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
